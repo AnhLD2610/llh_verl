@@ -2,6 +2,10 @@
 # It outperforms the Qwen2 7B base model by two percentage points on the test set of GSM8K.
 
 set -x
+# tensorboard --logdir=./tensorboard_logs --port=6006
+# start_modify: tensorboard log directory
+export TENSORBOARD_DIR="./tensorboard_logs"
+# end_modify
 
 python3 -m verl.trainer.main_ppo \
     algorithm.adv_estimator=grpo \
