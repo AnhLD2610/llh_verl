@@ -808,12 +808,12 @@ def compute_inverse_likelihood_weights(
                 # 0 or 1 correct: no reweighting needed
                 continue
 
-            # raw inverse-likelihood: w̃_i = exp(-ℓ_i)
+            # --- old version (may overflow for long sequences) ---
+            # raw_w = torch.exp(-correct_log_probs)
+            # w_normalized = raw_w / (raw_w.sum() + epsilon)
+            # --- new version (numerically stable) ---
             correct_log_probs = seq_log_prob[correct_indices]  # (n_correct,)
-            raw_w = torch.exp(-correct_log_probs)  # (n_correct,)
-
-            # normalize within correct group: w̄_i = w̃_i / Σ w̃_j
-            w_normalized = raw_w / (raw_w.sum() + epsilon)  # (n_correct,)
+            w_normalized = torch.softmax(-correct_log_probs, dim=0)  # (n_correct,)
 
             # scale by N+ to preserve total magnitude: w_i = N+ · w̄_i
             w_scaled = n_correct * w_normalized  # (n_correct,)
